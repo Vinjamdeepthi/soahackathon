@@ -1,0 +1,179 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: recruitment-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./create_databases.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - recruitment-net
+
+  eureka-server:
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    container_name: recruitment-eureka
+    restart: on-failure
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8761/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - recruitment-net
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: recruitment-auth
+    restart: on-failure
+    ports:
+      - "8084:8084"
+    environment:
+      - DB_URL=jdbc:postgresql://postgres:5432/auth_db
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - JWT_SECRET=${JWT_SECRET:-kl-university-24sdcs03a-soa-review1-job-recruitment-secret-key-2026}
+      - EMAIL_NAME=${EMAIL_NAME:-noreply@recruitment.com}
+      - EMAIL_PASS=${EMAIL_PASS:-secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - recruitment-net
+
+  job-service:
+    build:
+      context: ./job-service
+      dockerfile: Dockerfile
+    container_name: recruitment-job-1
+    restart: on-failure
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_URL=jdbc:postgresql://postgres:5432/job_db
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - JWT_SECRET=${JWT_SECRET:-kl-university-24sdcs03a-soa-review1-job-recruitment-secret-key-2026}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - recruitment-net
+
+  job-service-replica:
+    build:
+      context: ./job-service
+      dockerfile: Dockerfile
+    container_name: recruitment-job-2
+    restart: on-failure
+    ports:
+      - "8085:8081"
+    environment:
+      - DB_URL=jdbc:postgresql://postgres:5432/job_db
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - JWT_SECRET=${JWT_SECRET:-kl-university-24sdcs03a-soa-review1-job-recruitment-secret-key-2026}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - recruitment-net
+
+  application-service:
+    build:
+      context: ./application-service
+      dockerfile: Dockerfile
+    container_name: recruitment-application
+    restart: on-failure
+    ports:
+      - "8082:8082"
+    environment:
+      - DB_URL=jdbc:postgresql://postgres:5432/application_db
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - JWT_SECRET=${JWT_SECRET:-kl-university-24sdcs03a-soa-review1-job-recruitment-secret-key-2026}
+      - EMAIL_NAME=${EMAIL_NAME:-}
+      - EMAIL_PASS=${EMAIL_PASS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - recruitment-net
+
+  recruitment-service:
+    build:
+      context: ./recruitment-service
+      dockerfile: Dockerfile
+    container_name: recruitment-recruitment
+    restart: on-failure
+    ports:
+      - "8083:8083"
+    environment:
+      - DB_URL=jdbc:postgresql://postgres:5432/recruitment_db
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - JWT_SECRET=${JWT_SECRET:-kl-university-24sdcs03a-soa-review1-job-recruitment-secret-key-2026}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - recruitment-net
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: recruitment-gateway
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - JWT_SECRET=${JWT_SECRET:-kl-university-24sdcs03a-soa-review1-job-recruitment-secret-key-2026}
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - recruitment-net
+
+volumes:
+  pgdata:
+
+networks:
+  recruitment-net:
+    driver: bridge

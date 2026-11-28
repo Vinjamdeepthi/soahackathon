@@ -1,0 +1,12 @@
+target/
+*.class
+*.jar
+.git
+.gitignore
+.DS_Store
+.idea
+*.iml
+.project
+.classpath
+.settings/
+.metadata/

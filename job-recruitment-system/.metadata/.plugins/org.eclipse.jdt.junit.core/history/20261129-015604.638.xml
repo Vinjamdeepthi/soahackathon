@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?><testrun name="JwtAuthenticationFilterTest" project="api-gateway" tests="3" started="3" failures="0" errors="0" ignored="0">
+  <testsuite name="com.recruitment.apigateway.filter.JwtAuthenticationFilterTest" time="0.915" displayname="JwtAuthenticationFilterTest" uniqueid="[engine:junit-jupiter]/[class:com.recruitment.apigateway.filter.JwtAuthenticationFilterTest]">
+    <testcase name="publicAuthEndpointPassesThrough" classname="com.recruitment.apigateway.filter.JwtAuthenticationFilterTest" time="0.68" displayname="publicAuthEndpointPassesThrough()" uniqueid="[engine:junit-jupiter]/[class:com.recruitment.apigateway.filter.JwtAuthenticationFilterTest]/[method:publicAuthEndpointPassesThrough()]"/>
+    <testcase name="validTokenAddsHeadersAndPassesThrough" classname="com.recruitment.apigateway.filter.JwtAuthenticationFilterTest" time="0.191" displayname="validTokenAddsHeadersAndPassesThrough()" uniqueid="[engine:junit-jupiter]/[class:com.recruitment.apigateway.filter.JwtAuthenticationFilterTest]/[method:validTokenAddsHeadersAndPassesThrough()]"/>
+    <testcase name="missingTokenReturnsUnauthorized" classname="com.recruitment.apigateway.filter.JwtAuthenticationFilterTest" time="0.039" displayname="missingTokenReturnsUnauthorized()" uniqueid="[engine:junit-jupiter]/[class:com.recruitment.apigateway.filter.JwtAuthenticationFilterTest]/[method:missingTokenReturnsUnauthorized()]"/>
+  </testsuite>
+</testrun>

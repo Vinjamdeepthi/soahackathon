@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?><testrun name="JobServiceCrudTest" project="job-service" tests="1" started="1" failures="0" errors="0" ignored="0">
+  <testsuite name="com.recruitment.jobservice.JobServiceCrudTest" time="1.602" displayname="JobServiceCrudTest" uniqueid="[engine:junit-jupiter]/[class:com.recruitment.jobservice.JobServiceCrudTest]">
+    <testcase name="recruiterCrudAndCandidateAuthorizationWork" classname="com.recruitment.jobservice.JobServiceCrudTest" time="1.602" displayname="recruiterCrudAndCandidateAuthorizationWork()" uniqueid="[engine:junit-jupiter]/[class:com.recruitment.jobservice.JobServiceCrudTest]/[method:recruiterCrudAndCandidateAuthorizationWork()]"/>
+  </testsuite>
+</testrun>

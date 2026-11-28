@@ -1,0 +1,98 @@
+
+package com.recruitment.jobservice.controller;
+
+import com.recruitment.jobservice.dto.*;
+import com.recruitment.jobservice.entity.Job;
+import com.recruitment.jobservice.service.JobService;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/jobs")
+public class JobController {
+
+    private final JobService service;
+
+    public JobController(JobService service) {
+        this.service = service;
+    }
+
+    // 1. CREATE JOB
+    @PostMapping
+    public ResponseEntity<Job> createJob(
+            @RequestBody JobRequest request) {
+
+        Job job = new Job();
+
+        job.setCompanyName(request.companyName());
+        job.setRole(request.role());
+        job.setLocation(request.location());
+        job.setStatus(request.status());
+
+        return new ResponseEntity<>(
+                service.create(job), HttpStatus.CREATED);
+    }
+
+    // 2. GET ALL JOBS
+    @GetMapping
+    public ResponseEntity<List<Job>> listJobs(
+            @RequestParam(name = "role", required = false) String role,
+            @RequestParam(name = "location", required = false) String location,
+            @RequestParam(name = "status", required = false) String status) {
+
+        return ResponseEntity.ok(service.list());
+    }
+
+    // 3. GET JOB BY ID
+    @GetMapping("/{jobId}")
+    public ResponseEntity<Job> getJob(
+            @PathVariable("jobId") Long jobId) {
+
+        return ResponseEntity.ok(service.getById(jobId));
+    }
+
+    // 4. UPDATE JOB
+    @PutMapping("/{jobId}")
+    public ResponseEntity<Job> updateJob(
+            @PathVariable("jobId") Long jobId,
+            @RequestBody JobRequest request) {
+
+        Job job = new Job();
+
+        job.setCompanyName(request.companyName());
+        job.setRole(request.role());
+        job.setLocation(request.location());
+        job.setStatus(request.status());
+
+        return ResponseEntity.ok(
+                service.update(jobId, job));
+    }
+
+    // 5. UPDATE JOB STATUS
+    @PatchMapping("/{jobId}/status")
+    public ResponseEntity<Job> updateJobStatus(
+            @PathVariable("jobId") Long jobId,
+            @RequestBody JobStatusRequest request) {
+
+        Job job = new Job();
+
+        job.setStatus(request.status());
+
+        return ResponseEntity.ok(
+                service.update(jobId, job));
+    }
+
+    // 6. DELETE JOB
+    @DeleteMapping("/{jobId}")
+    public ResponseEntity<Void> deleteJob(
+            @PathVariable("jobId") Long jobId) {
+
+        service.delete(jobId);
+
+        return ResponseEntity.noContent().build();
+    }
+}

@@ -1,0 +1,5 @@
+aws_region  = "us-east-1"
+environment = "production"
+db_username = "postgres"
+db_password = "ReplaceWithStrongPassword123!"
+jwt_secret  = "kl-university-24sdcs03a-soa-review1-job-recruitment-secret-key-2026"
